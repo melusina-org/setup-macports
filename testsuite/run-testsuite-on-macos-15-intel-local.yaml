@@ -1,0 +1,15 @@
+version: '2.12.7'
+prefix: '/opt/local'
+variants:
+  select:
+    - aqua
+    - metal
+  deselect: x11
+ports:
+  - name: db48
+    deselect: [ java ]
+    select: [ tcl, universal ]
+  - name: gmp
+    select: native
+  - name: dbus
+

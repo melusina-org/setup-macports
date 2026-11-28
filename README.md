@@ -42,7 +42,7 @@ to get started with GitHub workflows.
 
 The configuration file is in YAML and has the following format:
 
-* `version: '2.11.5'` — The MacPorts version to install.
+* `version: '2.12.7'` — The MacPorts version to install.
 * `prefix: '/opt/local'` — The installation prefix to install MacPorts to.
   The default is `/opt/local` and only needs to be changed when
   preparing self-install packages for instane.
@@ -68,7 +68,7 @@ The configuration file is in YAML and has the following format:
 
 ## Cache scopes
 
-The cache is scoped to a key deduced from the MacOS version and the
+The cache is scoped to a key deduced from the MacOS version, the CPU architecture and the
 parameter file.
 
 
@@ -83,33 +83,31 @@ on:
 jobs:
   install-macports-on-macos-15:
     runs-on: macos-15
-    name: 'Install MacPorts 2.11.5 on MacOS 15'
+    name: 'Install MacPorts 2.12.7 on MacOS 15'
     steps:
-      - uses: actions/checkout@v3
+      - uses: actions/checkout@v7
       - uses: melusina-org/setup-macports@v1
         id: 'macports'
         with:
-          parameters: 'testsuite/run-testsuite-on-macos-15.yaml'
+          parameters: '.github/parameters/setup-macports.yaml'
       - name: 'Validate installed MacPorts version'
         run: >-
-          test "$(port version)" = 'Version: 2.11.5'
+          test "$(port version)" = 'Version: 2.12.7'
       - name: 'Validate transmitted MacPorts prefix'
         run: >-
           test "${{ steps.macports.outputs.prefix }}" = '/opt/local'
       - name: 'Validate transmitted MacPorts version'
         run: >-
-          test "${{ steps.macports.outputs.version }}" = '2.11.5'
+          test "${{ steps.macports.outputs.version }}" = '2.12.7'
 
   install-macports-on-macos-26:
     runs-on: macos-26
-    name: 'Install MacPorts 2.11.5 on MacOS 26'
+    name: 'Install MacPorts 2.12.7 on MacOS 26'
     steps:
-      - uses: actions/checkout@v3
-      - name: 'Run testsuite'
-        run: development/testsuite
+      - uses: actions/checkout@v7
       - uses: melusina-org/setup-macports@v1
         with:
-          parameters: 'testsuite/run-testsuite-on-macos-26.yaml'
+          parameters: '.github/parameters/setup-macports.yaml'
       - run: port version
 ```
 
@@ -117,7 +115,7 @@ jobs:
 ## Example parameters
 
 ```yaml
-version: '2.11.5'
+version: '2.12.7'
 prefix: '/opt/local'
 variants:
   select:

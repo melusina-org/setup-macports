@@ -91,6 +91,14 @@ runs:
       with:
         path: ${{ steps.configure-macports.outputs.prefix }}
         key: install-macports-${{ steps.configure-macports.outputs.cache-key }}
+    - name: 'Restore MacPorts'
+      if: inputs.cache == 'enable' && steps.cache-macports.outputs.cache-hit == 'true'
+      shell: sh
+      run: |
+        ${{ github.action_path }}/restore_macports
+      env:
+        TOPLEVELDIR: ${{ github.action_path }}
+        macports_prefix: ${{ steps.configure-macports.outputs.prefix }}
     - name: 'Install MacPorts'
       if: inputs.cache == 'disable' || steps.cache-macports.outputs.cache-hit != 'true'
       shell: sh

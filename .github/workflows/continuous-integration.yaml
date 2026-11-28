@@ -58,6 +58,12 @@ jobs:
 
       - run: port version
 
+      - name: 'Validate MacPorts user'
+        run: id macports
+
+      - name: 'Validate MacPorts selfupdate'
+        run: sudo port selfupdate
+
       - name: 'Create cURL package'
         id: package
         if: matrix.prefix == 'package'

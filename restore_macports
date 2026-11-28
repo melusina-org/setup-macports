@@ -1,0 +1,35 @@
+#!/bin/sh
+
+# restore_macports — Restore MacPorts system state after a cache hit
+
+# Melusina Actions (https://github.com/melusina-org/setup-macports)
+# This file is part of Melusina Actions.
+#
+# Copyright © 2022–2026 Michaël Le Barbier
+# All rights reserved.
+
+# This file must be used under the terms of the MIT License.
+# This source file is licensed as described in the file LICENSE, which
+# you should have received as part of this distribution. The terms
+# are also available at https://opensource.org/licenses/MIT
+
+# The cache only holds the MacPorts prefix, so the system-wide state
+# created by the MacPorts installer, such as the unprivileged user
+# MacPorts drops privileges to, must be recreated on a cache hit.
+
+: ${TOPLEVELDIR:=$(git rev-parse --show-toplevel)}
+: ${subrdir:=${TOPLEVELDIR}/subr}
+
+. "${subrdir}/stdlib.sh"
+. "${subrdir}/macos.sh"
+. "${subrdir}/macports.sh"
+
+main()
+{
+    ensure_macos
+    ensure_macports_user
+}
+
+main "$@"
+
+# End of file `restore_macports'

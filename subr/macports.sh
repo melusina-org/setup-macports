@@ -149,6 +149,44 @@ $2 == macos {
 '
 }
 
+macports_user()
+{
+    local conf
+    conf="${macports_prefix}/etc/macports/macports.conf"
+    if [ -r "${conf}" ]; then
+	awk '$1 == "macportsuser" {user = $2} END {print(user ? user : "macports")}' "${conf}"
+    else
+	printf 'macports\n'
+    fi
+}
+
+ensure_macports_user()
+{
+    local user uid gid
+    user="${1:-$(macports_user)}"
+
+    if ! dscl -q . -read "/Groups/${user}" > /dev/null 2>&1; then
+	wlog 'Info' 'Creating group \047%s\047.' "${user}"
+	sudo dseditgroup -q -o create "${user}"
+    fi
+
+    if ! dscl -q . -read "/Users/${user}" > /dev/null 2>&1; then
+	wlog 'Info' 'Creating user \047%s\047.' "${user}"
+	uid=501
+	while [ -n "$(dscl -q /Search -search /Users UniqueID "${uid}")" ]; do
+	    uid=$(expr "${uid}" + 1)
+	done
+	gid=$(dscl -q . -read "/Groups/${user}" PrimaryGroupID | awk '{print $2}')
+	sudo dscl -q . -create "/Users/${user}" UniqueID "${uid}"
+	sudo dscl -q . -create "/Users/${user}" RealName MacPorts
+	sudo dscl -q . -create "/Users/${user}" Password '*'
+	sudo dscl -q . -create "/Users/${user}" PrimaryGroupID "${gid}"
+	sudo dscl -q . -create "/Users/${user}" NFSHomeDirectory "${macports_prefix}/var/macports/home"
+	sudo dscl -q . -create "/Users/${user}" UserShell /usr/bin/false
+	sudo dscl -q . -create "/Users/${user}" IsHidden 1
+    fi
+}
+
 cache_key()
 {
     local macos arch

@@ -11,7 +11,7 @@ jobs:
   run-testsuite:
     strategy:
       matrix:
-        os: ['ubuntu-latest', 'macos-14', 'macos-15', 'macos-26']
+        os: ['ubuntu-latest', 'macos-15', 'macos-26']
     runs-on: '${{ matrix.os }}'
     name: 'Run Testsuite'
     steps:
@@ -21,8 +21,9 @@ jobs:
 
   install-macports:
     strategy:
+      fail-fast: false
       matrix:
-        os: ['macos-14', 'macos-15', 'macos-26']
+        os: ['macos-15', 'macos-26']
         version: ['2.11.5']
         prefix: ['local']
         include:

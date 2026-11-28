@@ -13,7 +13,7 @@
 
 : ${macports_owner:=$(id -u -n)}
 : ${macports_group:=$(id -g -n)}
-: ${macports_version:='2.11.5'}
+: ${macports_version:='2.12.7'}
 : ${macports_prefix:='/opt/local'}
 
 macports_install()
@@ -147,6 +147,15 @@ $2 == macos {
   printf("https://github.com/macports/macports-base/releases/download/v%s/MacPorts-%s-%s-%s.pkg", version, version, $1, $2)
 }
 '
+}
+
+cache_key()
+{
+    local macos arch
+    macos=$(probe_macos)
+    arch=$(probe_architecture)
+    shasum -a 256 < "${macports_prefix}/etc/setup-macports.yaml"\
+	| awk -v "macos=${macos}" -v "arch=${arch}" '{print(macos "-" arch "-" $1)}'
 }
 
 # End of file `macports.sh'

@@ -43,20 +43,11 @@ experimental()
     :
 }
 
-cache_key()
-{
-    local macos arch
-    macos=$(probe_macos)
-    arch=$(probe_architecture)
-    openssl ripemd160 "${macports_prefix}/etc/setup-macports.yaml"\
-	| awk -v "macos=${macos}" -v "arch=${arch}" '{print(macos "-" arch "-" $2)}'
-}
-
 setup_path()
 {
     sudo install -o root -g wheel -m 644 /dev/null /etc/paths.d/900-macports
-    sudo sh -c "printf '%s/bin\n/' ${macports_prefix} > /etc/paths.d/900-macports" 
-    sudo sh -c "printf '%s/sbin\n/' ${macports_prefix} > /etc/paths.d/900-macports"
+    printf '%s/bin\n%s/sbin\n' "${macports_prefix}" "${macports_prefix}"\
+	| sudo tee /etc/paths.d/900-macports > /dev/null
     PATH="${macports_prefix}/bin:${macports_prefix}/sbin:${PATH}"
 }
 
@@ -123,7 +114,7 @@ main()
 	{
 	    printf 'prefix=%s\n' "${macports_prefix}"
 	    printf 'parameters=%s\n' "${macports_prefix}/etc/setup-macports.yaml"
-	    printf 'cache-key=%sn\n' "$(cache_key)"
+	    printf 'cache-key=%s\n' "$(cache_key)"
             printf 'package=%s\n' "$(make_package)"
             printf 'version=%s\n' "${macports_version}"
 	} >> "${GITHUB_OUTPUT}"

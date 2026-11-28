@@ -18,6 +18,7 @@
 
 . "${subrdir}/stdlib.sh"
 . "${subrdir}/macos.sh"
+. "${subrdir}/macports.sh"
 . "${subrdir}/testsuite.sh"
 
 assume_running_on_macos11()
@@ -109,6 +110,29 @@ EOF
     )
 }
 
+assume_running_on_macos27()
+{
+    system_profiler()
+    (
+	cat <<'EOF'
+Software:
+
+    System Software Overview:
+
+      System Version: macOS 27.0 (26A100)
+      Kernel Version: Darwin 26.0.0
+      Boot Volume: Macintosh HD
+EOF
+	exit 0
+    )
+
+    uname()
+    (
+	echo 'Darwin'
+	exit 0
+    )
+}
+
 assume_running_on_linux()
 {
     system_profiler()
@@ -165,6 +189,14 @@ assert_that_macos26_is_detected()
     set -e
     test "${macos}" = 'Tahoe'
     test "${macosp}" = 'true'
+)
+
+assert_that_macos27_is_detected()
+(
+    assume_running_on_macos27
+    macos=$(probe_macos)
+    set -e
+    test "${macos}" = 'GoldenGate'
 )
 
 assert_that_linux_is_detected()
@@ -245,17 +277,6 @@ assert_that_cache_key_includes_architecture()
 	echo 'Sequoia'
     }
 
-    # Mock cache_key function (from configure_macports)
-    # We need to redefine it here since configure_macports is not sourced
-    cache_key()
-    {
-	local macos arch
-	macos=$(probe_macos)
-	arch=$(probe_architecture)
-	openssl ripemd160 "${macports_prefix}/etc/setup-macports.yaml"\
-	    | awk -v "macos=${macos}" -v "arch=${arch}" '{print(macos "-" arch "-" $2)}'
-    }
-
     # Get cache key
     macports_prefix="${prefix}"
     cache_key_output=$(cache_key)
@@ -267,8 +288,8 @@ assert_that_cache_key_includes_architecture()
     # Cache key should be in format: {macos}-{arch}-{hash}
     # Should contain "Sequoia-arm64-"
     case "${cache_key_output}" in
-	Sequoia-arm64-*)
-	    # Correct format
+	Sequoia-arm64-[0-9a-f]*)
+	    test ${#cache_key_output} -eq $(expr 14 + 64)
 	    ;;
 	*)
 	    exit 1
@@ -280,6 +301,7 @@ testsuite_main\
     assert_that_macos11_is_detected\
     assert_that_macos12_is_detected\
     assert_that_macos26_is_detected\
+    assert_that_macos27_is_detected\
     assert_that_linux_is_detected\
     assert_that_arm64_architecture_is_detected\
     assert_that_x86_64_architecture_is_detected\
